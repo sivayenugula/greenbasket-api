@@ -1,0 +1,19 @@
+# .NET build files
+**/bin/
+**/obj/
+
+# SQLite database files
+**/*.db
+**/*.db-shm
+**/*.db-wal
+
+# IDE files
+.vscode/
+.vs/
+
+# Logs
+*.log
+
+# Secrets and local settings
+appsettings.Development.json
+.env
