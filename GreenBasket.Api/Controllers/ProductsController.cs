@@ -12,18 +12,31 @@ public class ProductsController(ShopDbContext db) : ControllerBase
 {
     [HttpGet("count")]
     public async Task<IActionResult> Count() => Ok(await db.Products.CountAsync());
+
 [HttpGet]
-public async Task<IActionResult> GetAll([FromQuery] string? search)
+public async Task<IActionResult> GetAll(
+    [FromQuery] string? search,
+    [FromQuery] string? category)
 {
     var query = db.Products.AsNoTracking();
 
-  if (!string.IsNullOrWhiteSpace(search))
-{
-    var searchTerm = search.Trim().ToLower();
+    // Filter by product name
+    if (!string.IsNullOrWhiteSpace(search))
+    {
+        var searchTerm = search.Trim().ToLower();
 
-    query = query.Where(x =>
-        x.Name.ToLower().Contains(searchTerm));
-}
+        query = query.Where(x =>
+            x.Name.ToLower().Contains(searchTerm));
+    }
+
+    // Filter by product category
+    if (!string.IsNullOrWhiteSpace(category))
+    {
+        var categoryTerm = category.Trim().ToLower();
+
+        query = query.Where(x =>
+            x.Category.ToLower() == categoryTerm);
+    }
 
     var products = await query
         .OrderBy(x => x.Name)
@@ -31,6 +44,7 @@ public async Task<IActionResult> GetAll([FromQuery] string? search)
 
     return Ok(products);
 }
+
 
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
