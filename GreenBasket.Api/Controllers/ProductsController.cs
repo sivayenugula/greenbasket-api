@@ -3,48 +3,25 @@ using GreenBasket.Api.DTOs;
 using GreenBasket.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using GreenBasket.Api.Services;
 
 namespace GreenBasket.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class ProductsController(ShopDbContext db) : ControllerBase
+public class ProductsController(ShopDbContext db,IProductService productService) : ControllerBase
 {
     [HttpGet("count")]
     public async Task<IActionResult> Count() => Ok(await db.Products.CountAsync());
-
 [HttpGet]
 public async Task<IActionResult> GetAll(
     [FromQuery] string? search,
     [FromQuery] string? category)
 {
-    var query = db.Products.AsNoTracking();
-
-    // Filter by product name
-    if (!string.IsNullOrWhiteSpace(search))
-    {
-        var searchTerm = search.Trim().ToLower();
-
-        query = query.Where(x =>
-            x.Name.ToLower().Contains(searchTerm));
-    }
-
-    // Filter by product category
-    if (!string.IsNullOrWhiteSpace(category))
-    {
-        var categoryTerm = category.Trim().ToLower();
-
-        query = query.Where(x =>
-            x.Category.ToLower() == categoryTerm);
-    }
-
-    var products = await query
-        .OrderBy(x => x.Name)
-        .ToListAsync();
+    var products = await productService.GetProductsAsync(search, category);
 
     return Ok(products);
 }
-
 
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
